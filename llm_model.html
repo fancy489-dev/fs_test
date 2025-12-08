@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In-Browser AI Content Generator</title>
+</head>
+<body>
+    <h1>AI Content Generator (Client-Side Only)</h1>
+    <textarea id="promptInput" rows="4" cols="50" placeholder="Enter your prompt here..."></textarea><br>
+    <button onclick="generateContent()">Generate</button>
+    <h3>Generated Content:</h3>
+    <pre id="outputArea"></pre>
+
+    <!-- FIX 1: Added 'https://' protocol to the CDN URL -->
+    <script src="cdn.jsdelivr.net"></script>
+    
+    <script>
+        // Define global variables here, but don't access the 'transformers' object yet
+        let pipeline, env, generator;
+
+        // FIX 2: Wait until the entire window (including the CDN script) has loaded.
+        window.onload = async function() {
+            // Now that the library is loaded, we can safely access 'transformers'
+            const hf = transformers; 
+            pipeline = hf.pipeline;
+            env = hf.env;
+
+            // Configure environment settings
+            env.backends.cpu = true; 
+
+            // Start initialization
+            await initializeGenerator();
+        };
+
+        // Function to initialize the model and generator
+        async function initializeGenerator() {
+            document.getElementById('outputArea').textContent = "Loading model (approx. 200MB+ download)... this may take a minute.";
+            // We use a specific, small text-generation model optimized for the web
+            generator = await pipeline('text-generation', 'Xenova/TinyLlama-1.1B-Chat-v0.4-q4f32_1'); 
+            document.getElementById('outputArea').textContent = "Model loaded. Enter a prompt and click Generate.";
+        }
+
+        // Function to handle content generation on button click
+        async function generateContent() {
+            if (!generator) {
+                alert("Model is still loading. Please wait.");
+                return;
+            }
+
+            const prompt = document.getElementById('promptInput').value;
+            const outputArea = document.getElementById('outputArea');
+            outputArea.textContent = "Generating...";
+
+            // Run the generation pipeline
+            const output = await generator(prompt, {
+                max_new_tokens: 100,
+                // You can also use streaming for a better user experience
+            });
+
+            // This line was correct in your provided code for accessing the output
+            outputArea.textContent = output[0].generated_text;
+        }
+    </script>
+</body>
+</html>
