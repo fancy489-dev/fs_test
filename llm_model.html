@@ -12,26 +12,26 @@
     <h3>Generated Content:</h3>
     <pre id="outputArea"></pre>
 
-    <!-- FIX 1: Added 'https://' protocol to the CDN URL -->
+    <!-- Load the Transformers.js library from a CDN (Correct way with https://) -->
     <script src="cdn.jsdelivr.net"></script>
-    
+
     <script>
-        // Define global variables here, but don't access the 'transformers' object yet
+        // Define these globally, but assign them within window.onload
         let pipeline, env, generator;
 
-        // FIX 2: Wait until the entire window (including the CDN script) has loaded.
+        // FIX: Wait for the page and CDN script to fully load before running JS logic
         window.onload = async function() {
-            // Now that the library is loaded, we can safely access 'transformers'
-            const hf = transformers; 
+            // Now 'transformers' is defined because the CDN script ran first
+            const hf = transformers;
             pipeline = hf.pipeline;
             env = hf.env;
 
-            // Configure environment settings
-            env.backends.cpu = true; 
+            // Required for environment setup (can leverage WebGPU if available)
+            env.backends.cpu = true; // Fallback to CPU/Wasm if WebGPU is unavailable
 
-            // Start initialization
+            // Initialize the generator when the page loads
             await initializeGenerator();
-        };
+        }
 
         // Function to initialize the model and generator
         async function initializeGenerator() {
@@ -58,8 +58,7 @@
                 // You can also use streaming for a better user experience
             });
 
-            // This line was correct in your provided code for accessing the output
-            outputArea.textContent = output[0].generated_text;
+            outputArea.textContent = output.generated_text;
         }
     </script>
 </body>
