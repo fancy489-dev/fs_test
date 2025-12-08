@@ -12,21 +12,21 @@
     <h3>Generated Content:</h3>
     <pre id="outputArea"></pre>
 
-    <!-- Load the Transformers.js library from a CDN (Correct way with https://) -->
-    <script src="cdn.jsdelivr.net"></script>
+    <!-- FIX: Now we link to the local file you downloaded in Step 1 & 2 -->
+    <script src="transformers.min.js"></script>
 
     <script>
         // Define these globally, but assign them within window.onload
         let pipeline, env, generator;
 
-        // FIX: Wait for the page and CDN script to fully load before running JS logic
+        // Wait for the page and local script to fully load before running JS logic
         window.onload = async function() {
-            // Now 'transformers' is defined because the CDN script ran first
+            // Now 'transformers' is defined because the local script ran first
             const hf = transformers;
             pipeline = hf.pipeline;
             env = hf.env;
 
-            // Required for environment setup (can leverage WebGPU if available)
+            // Configure environment settings
             env.backends.cpu = true; // Fallback to CPU/Wasm if WebGPU is unavailable
 
             // Initialize the generator when the page loads
@@ -36,7 +36,7 @@
         // Function to initialize the model and generator
         async function initializeGenerator() {
             document.getElementById('outputArea').textContent = "Loading model (approx. 200MB+ download)... this may take a minute.";
-            // We use a specific, small text-generation model optimized for the web
+            // The model weights are still downloaded dynamically from HuggingFace servers
             generator = await pipeline('text-generation', 'Xenova/TinyLlama-1.1B-Chat-v0.4-q4f32_1'); 
             document.getElementById('outputArea').textContent = "Model loaded. Enter a prompt and click Generate.";
         }
